@@ -73,8 +73,7 @@ class AIAssistant:
         if not context_data:
             return "AI: System data available nahi hai. Pehle data add karein."
 
-        # Preparing a high-dimensional context for heuristic analysis
-        # Optimization: Only send necessary keys to speed up processing
+        
         compact_context = {
             "teachers": context_data.get("teachers", []),
             "subjects": context_data.get("subjects", []),
@@ -117,7 +116,7 @@ class AIAssistant:
                     {"role": "system", "content": system_instruction},
                     {"role": "user", "content": prompt}
                 ],
-                temperature=0.5, # Slightly higher for better natural language flow
+                temperature=0.5, 
                 max_tokens=800
             )
             return response.choices[0].message.content
@@ -180,7 +179,7 @@ class TimetableMLAnalyzer:
 
     def extract_features(self, teacher_stats):
         """Converts raw stats into ML-ready numerical features."""
-        # Features: [Total Periods, Avg Consecutive, Subject Variety, Room Changes]
+        #
         features = []
         for t, data in teacher_stats.items():
             features.append([
@@ -198,11 +197,10 @@ class TimetableMLAnalyzer:
         X = self.extract_features(teacher_stats)
         if len(X) == 0: return {}
         
-        # Simple heuristic-based training label simulation for this environment
-        # In production, this would use historical feedback data
+        
         risks = {}
         for i, (teacher, data) in enumerate(teacher_stats.items()):
-            # Heuristic calculation to simulate DL model weights
+            
             load_factor = data['total'] / 40
             stress_factor = data['max_consecutive'] / 4
             score = (load_factor * 0.4) + (stress_factor * 0.6)
@@ -235,13 +233,13 @@ class TimetableApp(ctk.CTk):
         # Data Storage
         self.current_manage_filter = None
         self.current_user_role = None
-        self.login_mode_switch_ref = None # Reference to the login page theme switch
+        self.login_mode_switch_ref = None 
         self.current_fitness = 0
         self.current_username = None
         self.init_db()
         self.load_data()
 
-        # Sidebar / Navigation Setup
+        
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
 
@@ -253,7 +251,7 @@ class TimetableApp(ctk.CTk):
                                       text_color=TEXT_MAIN)
         self.nav_label.pack(pady=20, padx=20)
 
-        # Nav Buttons
+        
         self.nav_btns = {}
         self.create_nav_button("🏠 Dashboard", self.show_dashboard)
         self.create_nav_button("🛠️ Manage Assets", self.show_manage)
@@ -267,7 +265,7 @@ class TimetableApp(ctk.CTk):
         self.create_nav_button("⚙️ User Settings", self.show_user_settings)
         self.create_nav_button("🚪 Logout", self.show_login)
 
-        # Appearance Toggle
+        
         self.mode_switch = ctk.CTkSwitch(self.navigation_frame, text="Dark Mode", command=lambda: self._sync_theme_switches(self.mode_switch),
                                          font=("Inter", 12), text_color=TEXT_MAIN)
         self.mode_switch.pack(side="bottom", pady=20, padx=20)
@@ -278,19 +276,19 @@ class TimetableApp(ctk.CTk):
         else:
             self.mode_switch.deselect()
 
-        # AI Assistant circular icon button (placed above theme toggle)
+        
         self.ai_assistant_button = ctk.CTkButton(self.navigation_frame, text="🤖", font=("Inter", 20),
                                                   width=50, height=50, corner_radius=25,
                                                   fg_color=ACCENT, hover_color=ACCENT_HOVER, 
                                                   text_color="white", command=self.show_ai_assistant)
         self.ai_assistant_button.pack(side="bottom", pady=(0, 10), padx=20, anchor="w")
 
-        # Main Content Area
+        
         self.main_container = ctk.CTkFrame(self, corner_radius=15, fg_color="transparent")
         self.main_container.grid(row=0, column=1, sticky="nsew", padx=20, pady=20)
         
 
-        # Handle App Closing to clear AI History
+        
         self.protocol("WM_DELETE_WINDOW", self.on_closing)
         self.show_login()
 
@@ -303,14 +301,14 @@ class TimetableApp(ctk.CTk):
         new_mode = "Light" if current_mode == "Dark" else "Dark"
         ctk.set_appearance_mode(new_mode)
 
-        # Update sidebar switch
+        
         if hasattr(self, 'mode_switch') and self.mode_switch is not None and self.mode_switch != source_switch:
             if new_mode == "Dark":
                 self.mode_switch.select()
             else:
                 self.mode_switch.deselect()
         
-        # Update login page switch (if it's currently active)
+       
         if hasattr(self, 'login_mode_switch_ref') and self.login_mode_switch_ref is not None and self.login_mode_switch_ref != source_switch:
             if new_mode == "Dark":
                 self.login_mode_switch_ref.select()
@@ -459,7 +457,7 @@ class TimetableApp(ctk.CTk):
                     conn.close()
                     return
 
-                # Update record
+                
                 c.execute("UPDATE users SET username = %s, password = %s WHERE username = %s", 
                           (new_u, new_p, self.current_username))
                 conn.commit()
@@ -475,15 +473,14 @@ class TimetableApp(ctk.CTk):
         ctk.CTkButton(card, text="Update Account", command=update_account, fg_color=SUCCESS, 
                       height=45, width=400, font=("Inter", 14, "bold")).pack(pady=40)
         ctk.CTkButton(card, text="Cancel", command=self.show_dashboard, fg_color="transparent", text_color=DANGER).pack()
-
+###################################################################################################################################################################
     def init_db(self):
         """Initializes the MySQL database and tables."""
         try:
-            # Connect to the database using the provided configuration
             conn = mysql.connector.connect(**self.db_config)
             c = conn.cursor()
 
-            # Create users table first and seed admin immediately
+            
             c.execute('''CREATE TABLE IF NOT EXISTS users (
                 id INT AUTO_INCREMENT PRIMARY KEY, 
                 username VARCHAR(255) UNIQUE, 
@@ -491,8 +488,8 @@ class TimetableApp(ctk.CTk):
                 role VARCHAR(50))''')
             
             c.execute("INSERT IGNORE INTO users (username, password, role) VALUES ('Abhi', 'Abhi', 'admin')")
-            conn.commit() # Save user immediately so login doesn't fail
-
+            conn.commit() 
+     
             c.execute('''CREATE TABLE IF NOT EXISTS assets (id INT AUTO_INCREMENT PRIMARY KEY, category VARCHAR(50), name VARCHAR(255))''')
             c.execute('''CREATE TABLE IF NOT EXISTS teacher_expertise (id INT AUTO_INCREMENT PRIMARY KEY, teacher VARCHAR(255), subject VARCHAR(255))''')
             c.execute('''CREATE TABLE IF NOT EXISTS subject_rooms (id INT AUTO_INCREMENT PRIMARY KEY, subject VARCHAR(255), room VARCHAR(255))''')
@@ -507,7 +504,7 @@ class TimetableApp(ctk.CTk):
             c.execute('''CREATE TABLE IF NOT EXISTS manual_preferences (teacher_name VARCHAR(255) PRIMARY KEY, pref_text TEXT)''')
             c.execute('''CREATE TABLE IF NOT EXISTS exams (id INT AUTO_INCREMENT PRIMARY KEY, subject VARCHAR(255), class VARCHAR(255), exam_date DATE, slot VARCHAR(50), room VARCHAR(100), invigilator VARCHAR(255))''')
             
-            # Migration: Ensure sentiment column exists for existing databases
+            
             c.execute("SHOW COLUMNS FROM teacher_feedback LIKE 'sentiment'")
             if not c.fetchone():
                 c.execute("ALTER TABLE teacher_feedback ADD COLUMN sentiment VARCHAR(20) AFTER reason")
@@ -519,7 +516,7 @@ class TimetableApp(ctk.CTk):
                 "Database Error",
                 f"Could not connect to MySQL:\n{str(e)}"
             )
-
+##################################################################################################################################################################
     def load_data(self):
         """Loads data from the MySQL database."""
         self.data = {
@@ -532,38 +529,38 @@ class TimetableApp(ctk.CTk):
             conn = mysql.connector.connect(**self.db_config)
             c = conn.cursor()
             
-            # Load simple assets
+            
             c.execute("SELECT category, name FROM assets")
             for cat, name in c.fetchall():
                 if cat in self.data: self.data[cat].append(name)
                 
-            # Load Expertise
+            
             c.execute("SELECT teacher, subject FROM teacher_expertise")
             for t, s in c.fetchall():
                 if t not in self.data["teacher_expertise"]: self.data["teacher_expertise"][t] = []
                 self.data["teacher_expertise"][t].append(s)
                 
-            # Load Room Maps
+            
             c.execute("SELECT subject, room FROM subject_rooms")
             self.data["subject_rooms"] = {s: r for s, r in c.fetchall() if r}
             
             c.execute("SELECT class, room FROM class_room_map")
             self.data["class_room_map"] = dict(c.fetchall())
             
-            # Load History
+           
             c.execute("SELECT timestamp, filename FROM history")
             self.data["history"] = [{"timestamp": t, "filename": f} for t, f in c.fetchall()]
             
-            # Load Timetable Blob
+            
             c.execute("SELECT meta_value FROM metadata WHERE meta_key='generated_timetable'")
             row = c.fetchone()
             if row: self.data["generated_timetable"] = json.loads(row[0])
             
-            # Load Learning Preferences
+            
             c.execute("SELECT teacher_name, preference_score FROM teacher_preferences")
             self.teacher_scores = {name: score for name, score in c.fetchall()}
 
-            # Load Teacher Details
+          
             c.execute("SELECT name, email, phone FROM teacher_details")
             self.data["teacher_details"] = {name: {"email": e, "phone": p} for name, e, p in c.fetchall()}
             
@@ -573,7 +570,7 @@ class TimetableApp(ctk.CTk):
             self.generated_timetable = self.data["generated_timetable"]
             self.class_room_map = self.data["class_room_map"]
             self.history = self.data["history"]
-            # self.deleted_assets is not loaded here, it's queried directly when needed
+          
             conn.close()
         except Exception as e:
             print(f"Error loading data: {e}")
@@ -598,7 +595,7 @@ class TimetableApp(ctk.CTk):
                 
             c.execute("DELETE FROM class_room_map")
             for cl, r in self.class_room_map.items(): c.execute("INSERT INTO class_room_map (class, room) VALUES (%s, %s)", (cl, r))
-            # Deleted assets are managed separately, not part of this save_data
+           
 
             c.execute("DELETE FROM teacher_details")
             for name, info in self.data["teacher_details"].items():
@@ -609,8 +606,8 @@ class TimetableApp(ctk.CTk):
             c.execute(sql, ('generated_timetable', json.dumps(self.generated_timetable)))
             conn.commit()
 
-            # Save History
-            c.execute("DELETE FROM history") # Clear existing history to re-insert current state
+            
+            c.execute("DELETE FROM history") 
             for entry in self.history:
                 c.execute("INSERT INTO history (timestamp, filename) VALUES (%s, %s)", (entry["timestamp"], entry["filename"]))
             conn.close()
@@ -684,13 +681,13 @@ class TimetableApp(ctk.CTk):
         scroll = ctk.CTkScrollableFrame(content_frame, fg_color=BG_CARD, corner_radius=20, border_width=1, border_color=BORDER)
         scroll.pack(fill="both", expand=True, padx=20, pady=10)
 
-        # 1. Quick Actions
+        
         actions = ctk.CTkFrame(scroll, fg_color=CARD_INNER, corner_radius=15)
         actions.pack(fill="x", padx=10, pady=10)
         ctk.CTkButton(actions, text="📄 Export PDF", command=self.export_exam_duty_chart, fg_color="#8B5CF6", width=140).pack(side="left", padx=10, pady=10)
         ctk.CTkButton(actions, text="📊 Export Excel", command=self.export_exam_excel, fg_color=SUCCESS, width=140).pack(side="left", padx=10, pady=10)
 
-        # 2. Scheduling Form
+        
         form = ctk.CTkFrame(scroll, fg_color=CARD_INNER, corner_radius=15, border_width=1, border_color=BORDER)
         form.pack(fill="x", padx=10, pady=10)
         
@@ -700,7 +697,7 @@ class TimetableApp(ctk.CTk):
         grid.pack(fill="x", padx=20, pady=10)
         grid.columnconfigure((0, 1, 2), weight=1)
 
-        # Subjects
+       
         sub_frame = ctk.CTkFrame(grid, fg_color="transparent")
         sub_frame.grid(row=0, column=0, sticky="nsew", padx=5)
         ctk.CTkLabel(sub_frame, text="Select Subjects:", font=("Inter", 12, "bold")).pack(anchor="w")
@@ -711,7 +708,7 @@ class TimetableApp(ctk.CTk):
             v = ctk.BooleanVar(); ctk.CTkCheckBox(sub_scroll, text=s, variable=v).pack(anchor="w", pady=1)
             sub_checks.append((s, v))
 
-        # Classes
+        
         cls_frame = ctk.CTkFrame(grid, fg_color="transparent")
         cls_frame.grid(row=0, column=1, sticky="nsew", padx=5)
         ctk.CTkLabel(cls_frame, text="Select Classes:", font=("Inter", 12, "bold")).pack(anchor="w")
@@ -722,7 +719,7 @@ class TimetableApp(ctk.CTk):
             v = ctk.BooleanVar(); ctk.CTkCheckBox(cls_scroll, text=c, variable=v).pack(anchor="w", pady=1)
             cls_checks.append((c, v))
 
-        # Settings
+       
         set_frame = ctk.CTkFrame(grid, fg_color="transparent")
         set_frame.grid(row=0, column=2, sticky="nsew", padx=5)
         date_var = ctk.StringVar(value=datetime.now().strftime("%Y-%m-%d"))
@@ -760,7 +757,7 @@ class TimetableApp(ctk.CTk):
 
         ctk.CTkButton(form, text="🚀 Generate Schedule", command=generate, fg_color=ACCENT, height=40).pack(pady=10)
 
-        # 3. Existing Records
+       
         ctk.CTkLabel(scroll, text="📅 Existing Exam Schedule", font=("Inter", 18, "bold"), text_color=ACCENT).pack(pady=10)
         
         try:
@@ -863,7 +860,7 @@ class TimetableApp(ctk.CTk):
             teacher_ph = self.data["teacher_details"].get(teacher_name, {}).get("phone")
             if not teacher_ph: return False
             
-            # Ensure 'From' and 'To' have whatsapp: prefix
+            
             f_ph = from_ph.strip()
             if not f_ph.startswith("whatsapp:"): f_ph = f"whatsapp:{f_ph}"
             
@@ -981,7 +978,7 @@ class TimetableApp(ctk.CTk):
         ctk.CTkLabel(content_frame, text=header_text, font=ctk.CTkFont(size=32, weight="bold"), 
                      text_color=TEXT_MAIN).pack(pady=(10, 20))
 
-        # Back Button to Dashboard
+       
         ctk.CTkButton(content_frame, text="⬅ Back to Dashboard", command=self.show_dashboard, 
                       fg_color="transparent", text_color=ACCENT, font=("Inter", 13, "bold"), 
                       hover_color=BG_CARD, width=160).pack(pady=(0, 10))
@@ -1009,7 +1006,7 @@ class TimetableApp(ctk.CTk):
                     self.show_manage(self.current_manage_filter)
                 elif val: messagebox.showwarning("Error", "Item already exists!")
 
-            # Bind the Enter key to the input field
+           
             entry.bind("<Return>", lambda event, cb=add_item_callback: cb())
 
             ctk.CTkButton(input_frame, text="Add", width=60, height=45, command=add_item_callback, font=("Arial", 12, "bold")).pack(side="left", padx=2)
@@ -1031,11 +1028,11 @@ class TimetableApp(ctk.CTk):
             row.pack(fill="x", pady=4)
             ctk.CTkLabel(row, text=f"• {item}", font=("Inter", 15), text_color=TEXT_MAIN).pack(side="left", padx=20, pady=10)
 
-            # Delete Button
+           
             ctk.CTkButton(row, text="🗑️", width=35, height=30, fg_color="transparent", text_color=DANGER,
                           hover_color="#450a0a", command=lambda c=category, i=item: self.delete_item(c, i)).pack(side="right", padx=10)
 
-            # Edit Button
+            
             ctk.CTkButton(row, text="✏️", width=35, height=30, fg_color="transparent", text_color=ACCENT,
                           command=lambda c=category, i=item: self.edit_item(c, i)).pack(side="right", padx=5)
 
@@ -1074,30 +1071,30 @@ class TimetableApp(ctk.CTk):
                 messagebox.showerror("Error", "This name already exists!")
                 return
 
-            # 1. Update main list
+           
             idx = self.data[category].index(old_item)
             self.data[category][idx] = new_item
 
-            # 2. Update Expertise references
+            
             if category == "teachers":
                 if old_item in self.data.get("teacher_expertise", {}):
                     self.data["teacher_expertise"][new_item] = self.data["teacher_expertise"].pop(old_item)
             
             elif category in ["subjects", "labs"]:
-                # Update linked rooms
+                
                 if old_item in self.data.get("subject_rooms", {}):
                     self.data["subject_rooms"][new_item] = self.data["subject_rooms"].pop(old_item)
-                # Update expertise lists in all teachers
+                
                 for t in self.data.get("teacher_expertise", {}):
                     if old_item in self.data["teacher_expertise"][t]:
                         s_idx = self.data["teacher_expertise"][t].index(old_item)
                         self.data["teacher_expertise"][t][s_idx] = new_item
             
             elif category in ["classrooms", "lab_rooms"]:
-                # Update subject-to-room links
+                
                 for s, r in self.data.get("subject_rooms", {}).items():
                     if r == old_item: self.data["subject_rooms"][s] = new_item
-                # Update class-to-room default map
+                
                 for c, r in self.data.get("class_room_map", {}).items():
                     if r == old_item: self.data["class_room_map"][c] = new_item
 
@@ -1134,7 +1131,7 @@ class TimetableApp(ctk.CTk):
         dialog = ctk.CTkToplevel(self); dialog.title(f"Fix Room: {subject}"); dialog.geometry("350x250"); dialog.after(10, dialog.lift)
         ctk.CTkLabel(dialog, text=f"Select fixed room for {subject}", font=("Inter", 14)).pack(pady=20)
         
-        # Determine available rooms based on whether it's a lab subject or theory subject
+        
         if is_lab_subject:
             available_rooms = self.data.get("lab_rooms", [])
         else:
@@ -1180,7 +1177,7 @@ class TimetableApp(ctk.CTk):
             conn = mysql.connector.connect(**self.db_config)
             c = conn.cursor()
 
-            # 1. Capture original data for potential restore
+           
             original_data = {"name": item, "category": category}
             if category == "teachers":
                 original_data["expertise"] = self.data["teacher_expertise"].get(item, [])
@@ -1193,12 +1190,12 @@ class TimetableApp(ctk.CTk):
                 original_data["linked_subjects"] = [s for s, r in self.data["subject_rooms"].items() if r == item]
                 original_data["linked_classes"] = [c for c, r in self.class_room_map.items() if r == item]
             
-            # Insert into deleted_assets table
+           
             c.execute("INSERT INTO deleted_assets (category, item_name, original_json_data, deleted_at) VALUES (%s, %s, %s, NOW())",
                       (category, item, json.dumps(original_data)))
             conn.commit()
 
-            # 2. Perform the actual deletion from active data
+           
             self.data[category].remove(item)
             if category == "teachers":
                 self.data["teacher_expertise"].pop(item, None)
@@ -1214,7 +1211,7 @@ class TimetableApp(ctk.CTk):
                 for cl, r in list(self.class_room_map.items()):
                     if r == item: self.class_room_map.pop(cl)
             
-            self.save_data() # Save active data changes
+            self.save_data() 
             conn.close()
             self.show_manage(self.current_manage_filter)
             messagebox.showinfo("Success", f"'{item}' moved to Recycle Bin.")
@@ -1274,9 +1271,9 @@ class TimetableApp(ctk.CTk):
                 original_data = json.loads(original_json_data)
                 item_name = original_data["name"]
 
-                # Restore to active data
+                
                 if category in ["teachers", "subjects", "classes", "labs", "classrooms", "lab_rooms"]:
-                    if item_name not in self.data[category]: # Prevent duplicates if already exists
+                    if item_name not in self.data[category]: 
                         self.data[category].append(item_name)
                     
                     if category == "teachers":
@@ -1299,18 +1296,18 @@ class TimetableApp(ctk.CTk):
                         if "linked_classes" in original_data:
                             for cl in original_data["linked_classes"]:
                                 self.class_room_map[cl] = item_name
-                elif category == "teacher_details": # Correctly placed elif for teacher_details
+                elif category == "teacher_details": 
                     self.data["teacher_details"][item_name] = {"email": original_data.get("email"), "phone": original_data.get("phone")}
                 
-                # Delete from deleted_assets
+              
                 c.execute("DELETE FROM deleted_assets WHERE id = %s", (item_id,))
                 conn.commit()
-                self.save_data() # Save active data changes
+                self.save_data()
                 messagebox.showinfo("Success", f"'{item_name}' restored successfully.")
             else:
                 messagebox.showwarning("Not Found", "Item not found in Recycle Bin.")
             conn.close()
-            self.show_recycle_bin() # Refresh Recycle Bin view
+            self.show_recycle_bin() 
         except Exception as e:
             messagebox.showerror("Error", f"Failed to restore item: {str(e)}")
             if 'conn' in locals() and conn.is_connected(): conn.close()
@@ -1321,22 +1318,22 @@ class TimetableApp(ctk.CTk):
         try:
             conn = mysql.connector.connect(**self.db_config)
             
-            # Get item_name first, ensuring the cursor is properly handled
-            item_name = "Item" # Default value
+          
+            item_name = "Item" 
             with conn.cursor() as c_select:
                 c_select.execute("SELECT item_name FROM deleted_assets WHERE id = %s", (item_id,))
                 result = c_select.fetchone()
                 if result:
                     item_name = result[0]
             
-            # Now perform the delete operation with a new cursor context
+           
             with conn.cursor() as c_delete:
                 c_delete.execute("DELETE FROM deleted_assets WHERE id = %s", (item_id,))
                 conn.commit()
             
             conn.close()
             messagebox.showinfo("Success", f"'{item_name}' permanently deleted.")
-            self.show_recycle_bin() # Refresh Recycle Bin view
+            self.show_recycle_bin()
         except Exception as e:
             messagebox.showerror("Error", f"Failed to permanently delete item: {str(e)}")
             if 'conn' in locals() and conn.is_connected(): conn.close()
@@ -1385,7 +1382,7 @@ class TimetableApp(ctk.CTk):
         ctk.CTkLabel(sel_frame, text="📦 Configure Academic Assets", font=("Inter", 18, "bold"), text_color=ACCENT).grid(row=0, column=0, columnspan=4, pady=15)
         sel_frame.grid_columnconfigure((0, 1, 2, 3), weight=1)
 
-        # Asset Selectors
+        
         self.teacher_checks = self.create_check_col(sel_frame, "Teachers", self.data["teachers"], 0, row_start=1)
         self.subject_checks = self.create_check_col(sel_frame, "Subjects", self.data["subjects"], 1, row_start=1)
         self.class_checks = self.create_check_col(sel_frame, "Classes", self.data["classes"], 2, row_start=1)
@@ -1414,7 +1411,7 @@ class TimetableApp(ctk.CTk):
             messagebox.showerror("Error", "Missing configuration selections!")
             return
 
-        # Room Assignment: Respect manual choices, auto-assign the rest
+        
         classrooms = self.data.get("classrooms", [])
         lab_rooms = self.data.get("lab_rooms", [])
         
@@ -1431,60 +1428,60 @@ class TimetableApp(ctk.CTk):
         self.generated_timetable = {day: {cls: [None] * (n_periods + 1) for cls in classes} for day in days}
 
         def get_best_room(cls, sub, is_lab=False):
-            # 1. Check if this specific subject/lab is locked to a room
+          
             locked_room = self.data.get("subject_rooms", {}).get(sub)
             if locked_room:
-                # Validate if the locked room actually exists in our asset lists
+              
                 if (is_lab and locked_room in self.data.get("lab_rooms", [])) or \
                    (not is_lab and locked_room in self.data.get("classrooms", [])):
                     return locked_room
-                # If locked room is invalid or not in the correct category, fall through to default logic
+                
 
-            # 2. If not locked, apply default assignment logic
-            if is_lab and self.data.get("lab_rooms"): # For labs, pick a random lab room if not specifically locked
+           
+            if is_lab and self.data.get("lab_rooms"): 
                 return random.choice(self.data["lab_rooms"])
             
-            # For theory subjects, use the class's assigned classroom
+           
             return self.class_room_map.get(cls, "N/A")
 
-        # Pre-assign teachers to (Class, Subject) to ensure 1 teacher per subject per class
+      
         self.class_subject_teacher_map = {}
         all_subs = subjects + labs
         for cls in classes:
             for sub in all_subs:
-                # Filter teachers by expertise
+                
                 experts = [t for t in teachers if sub in self.data.get("teacher_expertise", {}).get(t, [])]
                 
-                # ML-Driven Selection: Weight teachers by their preference_score (Continuous Learning)
+                
                 def get_score(t_name):
                     return self.teacher_scores.get(t_name, 1.0)
 
                 if experts:
-                    # Higher score = higher probability (Softmax-like heuristic)
+                    
                     experts.sort(key=get_score, reverse=True)
                     self.class_subject_teacher_map[(cls, sub)] = experts[0]
                 else:
                     self.class_subject_teacher_map[(cls, sub)] = random.choice(teachers)
 
-        # Special handling for T&P: Har class ke liye hafte mein keval 2 random din
+      
         tp_subject = "T&P"
         has_tp = tp_subject in subjects
         tp_days_map = {}
         if has_tp:
-            subjects.remove(tp_subject) # General pool se nikaal diya taaki manually handle ho
+            subjects.remove(tp_subject) 
             for cls in classes:
                 tp_days_map[cls] = random.sample(days, min(2, len(days)))
 
-        # Constraint: Max consecutive classes per teacher
+        
         MAX_CONSECUTIVE = 3
 
         for day in days:
             used_subjects_today = {cls: set() for cls in classes}
             busy_teachers = {i: set() for i in range(n_periods + 1)}
             teacher_consecutive_tracking = {t: 0 for t in teachers}
-            teacher_class_count = {} # क्लास वार टीचर के लेक्चर्स का हिसाब रखने के लिए
+            teacher_class_count = {} 
 
-            # Schedule fixed points
+           
             for cls in classes: self.generated_timetable[day][cls][l_after] = {"subject": "LUNCH", "teacher": "-", "time": ""}
             if day == "Friday":
                 l_idx = [i for i in range(n_periods+1) if i != l_after]
@@ -1492,17 +1489,17 @@ class TimetableApp(ctk.CTk):
                     for cls in classes:
                         for idx in l_idx[-2:]: self.generated_timetable[day][cls][idx] = {"subject": f"[ACTIVITY] {ext_act}", "teacher": "-", "time": ""}
             
-            # Reset tracking on Lunch
+           
             for t in teachers: teacher_consecutive_tracking[t] = 0
 
-            # Labs (Double periods)
+          
             if labs:
                 for cls in classes:
                     valid_starts = [i for i in range(n_periods) if i != l_after and i+1 != l_after and i+1 <= n_periods]
                     random.shuffle(valid_starts)
                     for start_idx in valid_starts:
                         if self.generated_timetable[day][cls][start_idx] is None and self.generated_timetable[day][cls][start_idx+1] is None:
-                            # Ensure two DIFFERENT lab subjects for the block
+                            
                             if len(labs) >= 2:
                                 chosen_labs = random.sample(labs, 2)
                             else:
@@ -1510,11 +1507,11 @@ class TimetableApp(ctk.CTk):
 
                             for i, idx in enumerate([start_idx, start_idx+1]):
                                 lab_sub = chosen_labs[i]
-                                # Us specific time slot ke liye available teacher dhoondein
+                               
                                 t = self.class_subject_teacher_map.get((cls, lab_sub))
                                 room = get_best_room(cls, lab_sub, is_lab=True)
                                 
-                                # Constraint check: Busy, Consecutive limits, and Max 2 per class
+                              
                                 if t and t not in busy_teachers[idx] and teacher_consecutive_tracking.get(t, 0) < MAX_CONSECUTIVE and teacher_class_count.get((cls, t), 0) < 2:
                                     self.generated_timetable[day][cls][idx] = {"subject": f"[LAB] {lab_sub}", "teacher": t, "time": "", "room": room}
                                     busy_teachers[idx].add(t)
@@ -1522,7 +1519,7 @@ class TimetableApp(ctk.CTk):
                                     used_subjects_today[cls].add(lab_sub)
                             break
 
-            # Theory
+           
             for p_idx in range(n_periods + 1):
                 if p_idx == l_after:
                     for t in teachers: teacher_consecutive_tracking[t] = 0
@@ -1531,7 +1528,7 @@ class TimetableApp(ctk.CTk):
                 for cls in shuffled_cls:
                     if self.generated_timetable[day][cls][p_idx]: continue
                     
-                    # T&P ke liye priority check (agar aaj ka din selected hai)
+                  
                     assigned_special = False
                     if has_tp and day in tp_days_map.get(cls, []) and tp_subject not in used_subjects_today[cls]:
                         t = self.class_subject_teacher_map.get((cls, tp_subject))
@@ -1543,7 +1540,7 @@ class TimetableApp(ctk.CTk):
                             assigned_special = True
 
                     if not assigned_special:
-                        # Baki theory subjects ke liye purana logic
+                       
                         av_s = [s for s in subjects if s not in used_subjects_today[cls]]
                         fallback_s = [s for s in subjects if s not in av_s]
                         random.shuffle(av_s)
@@ -1560,8 +1557,7 @@ class TimetableApp(ctk.CTk):
                                 found = True
                                 break
                         
-                        # Fallback: If still empty, ignore the "Max 2 per class" rule to avoid FREE lecture
-                        # Fallback: Trying to fill remaining slots while strictly respecting the Max 2 per class rule
+                       
                         if not found:
                             for s in (av_s + fallback_s):
                                 t = self.class_subject_teacher_map.get((cls, s))
@@ -1572,15 +1568,14 @@ class TimetableApp(ctk.CTk):
                                     teacher_class_count[(cls, t)] = teacher_class_count.get((cls, t), 0) + 1
                                     break
 
-                # Update consecutive tracking for all teachers after this period
+                
                 for t in teachers:
                     if t in busy_teachers[p_idx]:
                         teacher_consecutive_tracking[t] += 1
                     else:
                         teacher_consecutive_tracking[t] = 0
 
-            # Cleanup and Time mapping
-            # Class timing starts exactly at start_time_base for every day
+       
             curr = datetime.strptime(start_time_base, "%H:%M")
             
             for p_idx in range(n_periods+1):
@@ -1592,31 +1587,31 @@ class TimetableApp(ctk.CTk):
                     else: self.generated_timetable[day][cls][p_idx]["time"] = t_str
                 curr = end
 
-        # Create history directory if it doesn't exist
+        
         history_dir = "timetable_history"
         os.makedirs(history_dir, exist_ok=True)
 
-        # Generate a unique filename for this timetable
+      
         timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
         history_filename = os.path.join(history_dir, f"timetable_{timestamp_str}.json")
 
-        # Save the full timetable and class_room_map to its own file
+        
         with open(history_filename, 'w') as f:
             json.dump({
                 "timetable": self.generated_timetable,
                 "class_room_map": self.class_room_map
             }, f, indent=4)
 
-        # Add metadata to self.history
+       
         new_history_entry = {
             "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "filename": history_filename
         }
-        self.history.insert(0, new_history_entry) # Add to top
-        self.history = self.history[:10] # Keep last 10 records (configurable)
+        self.history.insert(0, new_history_entry) 
+        self.history = self.history[:10] 
 
         self.calculate_fitness_score()
-        self.save_data() # Timetable bante hi automatically save ho jayega
+        self.save_data()
         self.show_results()
 
     def show_results(self):
@@ -1627,7 +1622,7 @@ class TimetableApp(ctk.CTk):
         action_bar = ctk.CTkFrame(container, fg_color=BG_CARD, corner_radius=15)
         action_bar.pack(side="bottom", fill="x", padx=15, pady=10)
 
-        # Row 1: System Management & Intelligence (Left: System, Right: Adjustments)
+       
         row1 = ctk.CTkFrame(action_bar, fg_color="transparent")
         row1.pack(fill="x", padx=15, pady=(10, 5))
 
@@ -1646,7 +1641,7 @@ class TimetableApp(ctk.CTk):
         ctk.CTkButton(emergency_ops, text="🏠 Room", command=self.show_room_unavailable_dialog, fg_color="#F97316", height=35, width=90).pack(side="left", padx=2)
         ctk.CTkButton(emergency_ops, text="🔍 Free Slots", command=self.show_teacher_availability, fg_color="#3B82F6", height=35, width=110).pack(side="left", padx=2)
 
-        # Row 2: Export & Communication (Centered)
+       
         row2 = ctk.CTkFrame(action_bar, fg_color="transparent")
         row2.pack(fill="x", padx=15, pady=(5, 10))
 
@@ -1658,7 +1653,7 @@ class TimetableApp(ctk.CTk):
         ctk.CTkButton(sharing_ops, text="📧 Email", command=self.send_emails_to_teachers, fg_color="#8B5CF6", height=32, width=85).pack(side="left", padx=4)
         ctk.CTkButton(sharing_ops, text="💬 WA", command=self.send_whatsapp_timetables_to_teachers, fg_color="#25D366", height=32, width=70).pack(side="left", padx=4)
         
-        # Settings icons on the far right of row 2
+      
         settings_frame = ctk.CTkFrame(row2, fg_color="transparent")
         settings_frame.place(relx=1.0, rely=0.5, anchor="e")
         ctk.CTkButton(settings_frame, text="💬 ⚙️", command=self.show_whatsapp_settings, fg_color="#475569", height=32, width=40).pack(side="left", padx=2)
@@ -1671,8 +1666,8 @@ class TimetableApp(ctk.CTk):
         if not all_days: return
         all_classes = sorted(list(self.generated_timetable[all_days[0]].keys()))
 
-        # Conflict Detection Logic
-        teacher_usage = {} # (day, period, teacher) -> count
+        
+        teacher_usage = {} 
         for day, cls_dict in self.generated_timetable.items():
             for cls_name, periods in cls_dict.items():
                 for p_idx, p_data in enumerate(periods):
@@ -1699,7 +1694,7 @@ class TimetableApp(ctk.CTk):
                 
                 periods = self.generated_timetable[day][cls]
                 for i, p in enumerate(periods):
-                    # Conflict check: Red if teacher is double-booked
+                    
                     is_conflict = teacher_usage.get((day, i, p["teacher"]), 0) > 1
                     
                     if is_conflict: bg = "#FEE2E2"
@@ -1711,7 +1706,7 @@ class TimetableApp(ctk.CTk):
                     row_f = ctk.CTkFrame(tbl, fg_color=bg, corner_radius=0)
                     row_f.grid(row=i+1, column=0, columnspan=4, sticky="nsew", pady=1)
                     
-                    # Matching internal row_f weights with parent tbl weights for perfect vertical alignment
+                    
                     row_f.grid_columnconfigure(0, weight=1)
                     row_f.grid_columnconfigure(1, weight=3)
                     row_f.grid_columnconfigure(2, weight=2)
@@ -1731,7 +1726,7 @@ class TimetableApp(ctk.CTk):
         """Deep Analysis: Calculates a fitness score based on constraints."""
         score = 100
         teacher_load = {}
-        teacher_usage = {} # (day, period, teacher)
+        teacher_usage = {}
         
         for day, classes in self.generated_timetable.items():
             for cls, periods in classes.items():
@@ -1739,16 +1734,16 @@ class TimetableApp(ctk.CTk):
                     t = p.get('teacher', '-')
                     if t != '-':
                         teacher_load[t] = teacher_load.get(t, 0) + 1
-                        # Check for overlaps (Conflicts)
+                       
                         key = (day, idx, t)
                         if key in teacher_usage:
-                            score -= 15 # Heavy penalty for conflict
+                            score -= 15 
                         teacher_usage[key] = True
         
         if teacher_load:
             loads = list(teacher_load.values())
             std_dev = sum((x - sum(loads)/len(loads))**2 for x in loads) / len(loads)
-            score -= int(std_dev) # Penalty for uneven workload
+            score -= int(std_dev)
             
         if not silent:
             self.current_fitness = max(0, score)
@@ -1838,7 +1833,7 @@ class TimetableApp(ctk.CTk):
         """Opens a dialog to select multiple teachers to mark as absent."""
         if not self.generated_timetable: return
 
-        # Find all teachers currently in the timetable
+        
         active_teachers = set()
         for day in self.generated_timetable.values():
             for cls_data in day.values():
@@ -1911,14 +1906,14 @@ class TimetableApp(ctk.CTk):
         available_experts = []
         for t in self.data["teachers"]:
             if t not in busy_teachers:
-                # Check if teacher has expertise in the subject
+               
                 if subject.replace("[SUB] ", "").replace("[THEORY] ", "") in self.data.get("teacher_expertise", {}).get(t, []):
                     available_experts.append(t)
         
         if available_experts:
             return random.choice(available_experts)
         
-        # Fallback to any available teacher if no expert is free
+       
         others = [t for t in self.data["teachers"] if t not in busy_teachers]
         return random.choice(others) if others else "-"
 
@@ -1928,23 +1923,23 @@ class TimetableApp(ctk.CTk):
         classes = list(self.generated_timetable[days[0]].keys())
         n_periods = len(self.generated_timetable[days[0]][classes[0]]) - 1
 
-        for day in selected_days: # Only iterate over selected days
+        for day in selected_days: #
             for p_idx in range(n_periods + 1):
-                # Check which teachers are busy in THIS period across all classes
+                
                 busy_now = {self.generated_timetable[day][c][p_idx]["teacher"] for c in classes}
                 busy_now.discard("-")
-                # Add all absent teachers to busy list so they aren't picked as subs
+               
                 for at in absent_teachers:
                     busy_now.add(at)
 
                 for cls in classes:
                     slot = self.generated_timetable[day][cls][p_idx]
                     if slot["teacher"] in absent_teachers:
-                        # Find a teacher from the master list who is NOT busy right now
+                        
                         sub_teacher = self.get_ai_optimized_substitute(slot["subject"], busy_now)
                         if sub_teacher != "-":
                             slot["teacher"] = sub_teacher
-                            # Subject is also reassigned to a theory subject for the new teacher
+                            
                             slot["subject"] = f"[SUB] {random.choice(self.data['subjects'])}"
                             busy_now.add(sub_teacher)
                         else:
@@ -1956,7 +1951,7 @@ class TimetableApp(ctk.CTk):
         """Opens a dialog to select rooms that are broken or busy."""
         if not self.generated_timetable: return
 
-        # Find all rooms currently mentioned in the timetable
+        
         active_rooms = set()
         for day in self.generated_timetable.values():
             for cls_data in day.values():
@@ -2025,23 +2020,23 @@ class TimetableApp(ctk.CTk):
 
         for day in selected_days:
             for p_idx in range(n_periods + 1):
-                # Track which rooms are busy in THIS specific period
+               
                 busy_now = {self.generated_timetable[day][c][p_idx].get("room") for c in classes}
-                busy_now.update(set(broken_rooms)) # Broken rooms are definitely unavailable
+                busy_now.update(set(broken_rooms)) 
                 
                 for cls in classes:
                     slot = self.generated_timetable[day][cls][p_idx]
                     if slot.get("room") in broken_rooms:
-                        # Identify category: Classroom or Lab?
+                        
                         is_lab = "[LAB]" in slot["subject"]
                         pool = self.data["lab_rooms"] if is_lab else self.data["classrooms"]
                         
-                        # Find an available room in the correct pool
+                       
                         available = [r for r in pool if r not in busy_now]
                         if available:
                             new_room = random.choice(available)
                             slot["room"] = new_room
-                            busy_now.add(new_room) # Mark as used for next class in this period
+                            busy_now.add(new_room) 
                         else:
                             slot["room"] = "NO ROOM AVAILABLE"
         self.show_results()
@@ -2082,13 +2077,13 @@ class TimetableApp(ctk.CTk):
         if not self.generated_timetable: 
             return messagebox.showwarning("Warning", "Generate a timetable first!")
 
-        # उन टीचर्स की लिस्ट निकालें जिनका ईमेल 'Teacher Details' में सेव है
+        
         teachers_with_email = [t for t in self.data["teachers"] if self.data["teacher_details"].get(t, {}).get("email")]
 
         if not teachers_with_email:
             return messagebox.showinfo("Info", "No teachers have emails configured in 'Teacher Details'.")
 
-        # सिलेक्शन डायलॉग (Popup)
+        
         dialog = ctk.CTkToplevel(self)
         dialog.title("Select Recipients")
         dialog.geometry("450x550")
@@ -2101,7 +2096,7 @@ class TimetableApp(ctk.CTk):
         
         selection_vars = {}
         for t in sorted(teachers_with_email):
-            var = ctk.BooleanVar(value=True) # डिफ़ॉल्ट रूप से सभी सिलेक्टेड
+            var = ctk.BooleanVar(value=True) 
             email_addr = self.data['teacher_details'][t]['email']
             chk = ctk.CTkCheckBox(scroll, text=f"{t} ({email_addr})", variable=var)
             chk.pack(anchor="w", padx=10, pady=5)
@@ -2173,7 +2168,7 @@ class TimetableApp(ctk.CTk):
                     body = f"<html><body><p>Hello {t_name},</p><p>Here is your teaching schedule for the week:</p>{html_content}<p>Regards,<br>Scheduler Pro System</p></body></html>"
                     msg.attach(MIMEText(body, 'html'))
                     
-                    # Generate and Attach ICS File
+                    
                     ics_data = self.generate_ics_content(t_name)
                     part = MIMEBase('application', "octet-stream")
                     part.set_payload(ics_data.encode('utf-8'))
@@ -2199,7 +2194,7 @@ class TimetableApp(ctk.CTk):
         win = ctk.CTkToplevel(self)
         win.title("Teacher Availability")
         win.geometry("900x700")
-        win.after(10, win.lift) # Ensure window stays on top
+        win.after(10, win.lift) 
 
         ctk.CTkLabel(win, text="👨‍🏫 Teacher Free Slots", font=("Inter", 24, "bold"), text_color=ACCENT).pack(pady=20)
         
@@ -2211,7 +2206,7 @@ class TimetableApp(ctk.CTk):
         classes = list(self.generated_timetable[all_days[0]].keys())
         num_periods = len(self.generated_timetable[all_days[0]][classes[0]])
 
-        # Calculate busy slots per teacher
+        
         teacher_busy = {t: {d: [False]*num_periods for d in all_days} for t in self.data['teachers']}
         period_times = {d: [None]*num_periods for d in all_days}
 
@@ -2246,7 +2241,7 @@ class TimetableApp(ctk.CTk):
     def sync_ui(self):
         """Updates the internal data and checks for real-time teacher overlaps."""
         conflicts = []
-        teacher_schedule = {} # (day, period_index) -> set of teachers
+        teacher_schedule = {} 
         
         for (day, cls, i), (sv, tv, rv) in self.edit_vars.items():
             teacher = tv.get().strip()
@@ -2279,7 +2274,7 @@ class TimetableApp(ctk.CTk):
             
             with pd.ExcelWriter(path) as writer:
                 for cls in all_classes:
-                    # Create a structured grid: Rows = Days, Cols = Time Slots
+                   
                     time_slots = [p['time'] for p in self.generated_timetable[all_days[0]][cls]]
                     df = pd.DataFrame(index=all_days, columns=time_slots)
                     
@@ -2290,35 +2285,35 @@ class TimetableApp(ctk.CTk):
                     
                     df.to_excel(writer, sheet_name=f"Class {cls}")
                     
-                    # Basic formatting can be added here via xlsxwriter if needed
+                    
             messagebox.showinfo("Success", "Saved!")
         except Exception as e: messagebox.showerror("Error", str(e))
 
     def export_pdf(self):
         self.sync_ui(); path = filedialog.asksaveasfilename(defaultextension=".pdf")
         if not path: return
-        pdf = FPDF(orientation='L', unit='mm', format='A4') # Landscape for better fit
+        pdf = FPDF(orientation='L', unit='mm', format='A4') 
         all_days = list(self.generated_timetable.keys())
         all_classes = sorted(list(self.generated_timetable[all_days[0]].keys())) if all_days else []
         
         for cls in all_classes:
             pdf.add_page()
             pdf.set_font("Arial", 'B', 20)
-            pdf.set_text_color(99, 102, 241) # Accent Color
+            pdf.set_text_color(99, 102, 241) 
             pdf.cell(0, 15, f"TIMETABLE: CLASS {cls}", ln=True, align='C')
             
-            # Table Header
-            pdf.set_font("Arial", 'B', 10)
-            pdf.set_fill_color(99, 102, 241) # Indigo header
-            pdf.set_text_color(255, 255, 255) # White text
             
-            col_widths = [30, 45, 80, 70, 45] # Day, Time, Subject, Teacher, Room
+            pdf.set_font("Arial", 'B', 10)
+            pdf.set_fill_color(99, 102, 241) 
+            pdf.set_text_color(255, 255, 255) 
+            
+            col_widths = [30, 45, 80, 70, 45] 
             headers = ["Day", "Time Slot", "Subject", "Teacher", "Room"]
             for i, h in enumerate(headers):
                 pdf.cell(col_widths[i], 10, h, 1, 0, 'C', True)
             pdf.ln()
 
-            # Table Body
+            
             pdf.set_text_color(0, 0, 0)
             pdf.set_font("Arial", '', 9)
             for day in all_days:
@@ -2354,7 +2349,7 @@ class TimetableApp(ctk.CTk):
         else:
             ctk.CTkLabel(nav_frame, text="(Install scikit-learn for ML features)", font=("Inter", 10), text_color=TEXT_PALE).pack(side="left", padx=10)
 
-        # Calculate Stats
+       
         workload = {t: 0 for t in self.data['teachers']}
         for day in self.generated_timetable.values():
             for cls_data in day.values():
@@ -2365,13 +2360,13 @@ class TimetableApp(ctk.CTk):
         teachers = [t for t, h in workload.items() if h > 0]
         hours = [h for h in workload.values() if h > 0]
 
-        # Fixed frame (No scrolling)
+      
         chart_container = ctk.CTkFrame(content_frame, fg_color=BG_CARD, corner_radius=20)
         chart_container.pack(fill="both", expand=True, padx=40, pady=20)
 
         if MATPLOTLIB_AVAILABLE and teachers:
             fig, ax = plt.subplots(figsize=(6, 5), dpi=100)
-            fig.patch.set_facecolor('#1A1A22') # Match BG_CARD theme
+            fig.patch.set_facecolor('#1A1A22') 
 
             colors = ['#4F46E5', '#22C55E', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#06B6D4']
             ax.set_facecolor('#1A1A22')
@@ -2401,7 +2396,7 @@ class TimetableApp(ctk.CTk):
         chat_display = ctk.CTkTextbox(content_frame, corner_radius=15, fg_color=BG_CARD, border_width=1, border_color=BORDER, font=("Inter", 13))
         chat_display.pack(fill="both", expand=True, padx=40, pady=10)
         
-        # Load History from DB
+        
         try:
             conn = mysql.connector.connect(**self.db_config)
             c = conn.cursor()
@@ -2430,13 +2425,13 @@ class TimetableApp(ctk.CTk):
             except Exception as e:
                 print(f"Error clearing AI history from DB: {e}")
 
-            # Clear UI chat display
+           
             chat_display.configure(state="normal")
             chat_display.delete("1.0", "end")
             chat_display.insert("end", "AI: Hello! I am your advanced scheduler assistant. You can speak or type to manage everything.\n\n")
             chat_display.configure(state="disabled")
             chat_display.see("end")
-            query_var.set("") # Clear the input entry as well
+            query_var.set("") 
             messagebox.showinfo("Chat Reset", "AI chat history cleared.")
 
 
@@ -2471,11 +2466,11 @@ class TimetableApp(ctk.CTk):
                              height=45, border_color=BORDER)
         entry.pack(side="left", fill="x", expand=True, padx=(0, 10))
 
-        # History Button next to the input
+        
         hist_btn = ctk.CTkButton(input_frame, text="🕒", width=50, height=45, fg_color=CARD_INNER, command=view_ai_history)
         hist_btn.pack(side="left", padx=2)
         
-        # Reset Chat Button
+        
         reset_btn = ctk.CTkButton(input_frame, text="🔄 Reset Chat", command=clear_ai_chat_history, width=100, height=45, fg_color=DANGER)
         reset_btn.pack(side="right", padx=5)
 
@@ -2486,13 +2481,13 @@ class TimetableApp(ctk.CTk):
             
             def listen():
                 r = sr.Recognizer()
-                # Optimization for faster and accurate recognition
+                
                 r.energy_threshold = 300 
                 r.dynamic_energy_threshold = True
                 
                 try:
                     with sr.Microphone() as source:
-                        # Visual indicator: Change button color and text
+                        
                         self.after(0, lambda: mic_btn.configure(fg_color=DANGER, text="🛑"))
                         self.after(0, lambda: query_var.set("Listening... (Speak now)"))
                         
@@ -2500,7 +2495,7 @@ class TimetableApp(ctk.CTk):
                         audio = r.listen(source, timeout=5, phrase_time_limit=10)
                         
                         self.after(0, lambda: query_var.set("Processing..."))
-                        # Specified language for better Hinglish support
+                    
                         text = r.recognize_google(audio, language="en-IN")
                         self.after(0, lambda: query_var.set(text))
                 except sr.UnknownValueError:
@@ -2511,7 +2506,7 @@ class TimetableApp(ctk.CTk):
                     self.after(0, lambda: query_var.set(""))
                     print(f"Speech Recognition Error: {e}")
                 finally:
-                    # Reset button to original state
+                   
                     self.after(0, lambda: mic_btn.configure(fg_color=CARD_INNER, text="🎤"))
 
             threading.Thread(target=listen, daemon=True).start()
@@ -2529,7 +2524,7 @@ class TimetableApp(ctk.CTk):
             chat_display.see("end")
             chat_display.configure(state="disabled")
             
-            # Save prompt to history
+            
             try:
                 conn = mysql.connector.connect(**self.db_config)
                 c = conn.cursor()
@@ -2539,16 +2534,16 @@ class TimetableApp(ctk.CTk):
             except: pass
 
             def run_query():
-                # Background thread to prevent UI from freezing/crashing
+                
                 response = self.ai.ask(prompt, self.data)
-                # Process commands if any
+               
                 final_msg, has_actions = self.process_ai_commands(response)
                 self.after(0, lambda: update_ui(final_msg, has_actions))
 
             def update_ui(response, has_actions):
                 chat_display.configure(state="normal")
                 chat_display.insert("end", f"AI: {response}\n\n")
-                # Save AI response to history
+               
                 try:
                     conn = mysql.connector.connect(**self.db_config)
                     c = conn.cursor()
@@ -2576,7 +2571,7 @@ class TimetableApp(ctk.CTk):
         
         parts = response_text.split("---COMMANDS---")
         clean_text = parts[0].strip()
-        # Cleaning JSON string from potential backticks or extra text added by AI
+        
         cmd_json_str = parts[1].strip().replace("```json", "").replace("```", "").strip()
         
         try:
@@ -2586,13 +2581,13 @@ class TimetableApp(ctk.CTk):
                 ctype = cmd.get("type")
                 if ctype == "add":
                     cat, name = cmd.get("category"), cmd.get("name")
-                    if cat in self.data and name: # Fixing the delete/add matching
-                        # Prevent duplicate entries case-insensitively
+                    if cat in self.data and name: 
+                       
                         if not any(x.lower() == name.lower() for x in self.data[cat]):
                             self.data[cat].append(name)
                             executed = True
                 elif ctype == "delete":
-                    cat, name = cmd.get("category"), cmd.get("name") # Better delete matching
+                    cat, name = cmd.get("category"), cmd.get("name") 
                     if cat in self.data and name:
                         target_name = next((x for x in self.data[cat] if x.lower() == name.lower()), None)
                         if target_name:
@@ -2622,7 +2617,7 @@ class TimetableApp(ctk.CTk):
                     t_name, subs = cmd.get("teacher"), cmd.get("subjects", [])
                     target_teacher = next((x for x in self.data["teachers"] if x.lower() == t_name.lower()), None)
                     if target_teacher:
-                        # Map provided subjects to existing assets case-insensitively
+                        
                         valid_subs = []
                         for s in subs:
                             match = next((x for x in (self.data["subjects"] + self.data["labs"]) if x.lower() == s.lower()), None)
@@ -2695,7 +2690,7 @@ class TimetableApp(ctk.CTk):
         ctk.CTkButton(input_card, text="💾 Save Teacher Details", command=save_details, 
                       fg_color=SUCCESS, height=40, font=("Inter", 13, "bold")).grid(row=3, column=0, columnspan=2, pady=20)
 
-        # List existing details
+        
         ctk.CTkLabel(main_scroll, text="Stored Teacher Information", font=("Inter", 18, "bold"), text_color=ACCENT).pack(pady=(20, 10), padx=20, anchor="w")
 
         for name, info in self.data.get("teacher_details", {}).items():
@@ -2744,7 +2739,7 @@ class TimetableApp(ctk.CTk):
                 conn = mysql.connector.connect(**self.db_config)
                 c = conn.cursor()
                 
-                # Move to recycle bin
+                
                 info = self.data["teacher_details"].get(name, {})
                 original_data = {"name": name, "email": info.get("email"), "phone": info.get("phone")}
                 c.execute("INSERT INTO deleted_assets (category, item_name, original_json_data, deleted_at) VALUES (%s, %s, %s, NOW())",
@@ -2880,7 +2875,7 @@ class TimetableApp(ctk.CTk):
 
         self.refresh_feedback_ui()
         
-        # Auto-Sync on load (Background)
+        
         self.sync_feedback_task(silent=True)
 
     def sync_feedback_task(self, silent=False):
@@ -2906,17 +2901,17 @@ class TimetableApp(ctk.CTk):
         if not user or not pwd: return
 
         try:
-            # Connect to Gmail IMAP
+           
             mail = imaplib.IMAP4_SSL("imap.gmail.com")
             mail.login(user, pwd)
             mail.select("inbox")
 
-            # Only search UNSEEN messages to prevent reappearing after deletion
+            
             status, messages = mail.search(None, 'UNSEEN')
             if status != "OK": return
 
             msg_ids = messages[0].split()
-            # Increase search depth to last 50 emails and process newest first
+            
             last_ids = msg_ids[-50:] if len(msg_ids) > 50 else msg_ids
             last_ids.reverse() 
 
@@ -2929,7 +2924,7 @@ class TimetableApp(ctk.CTk):
 
             for num in last_ids:
                 try:
-                    # Mark as seen explicitly to prevent re-fetching after sync
+                   
                     mail.store(num, '+FLAGS', '\\Seen')
                     status, data = mail.fetch(num, "(RFC822)")
                     if status != "OK": continue
@@ -2940,11 +2935,11 @@ class TimetableApp(ctk.CTk):
                             from_header = msg.get('from', '')
                             sender_email = email.utils.parseaddr(from_header)[1].lower().strip()
                             
-                            # Filter out system emails (bounces, auto-replies, mailer-daemon)
+                           
                             if "mailer-daemon" in sender_email or "postmaster" in sender_email:
                                 continue
                             
-                            # Match sender email with teacher details
+                           
                             teacher_name = None
                             for name, info in self.data["teacher_details"].items():
                                 if info.get("email", "").lower().strip() == sender_email:
@@ -2954,7 +2949,7 @@ class TimetableApp(ctk.CTk):
                             print(f"Checking email from: {sender_email} -> Match: {teacher_name}")
                             
                             if teacher_name:
-                                # Robust Body Extraction
+                                
                                 body = ""
                                 try:
                                     if msg.is_multipart():
@@ -2971,7 +2966,7 @@ class TimetableApp(ctk.CTk):
                                 clean_body = body.strip()
                                 if clean_body:
                                     sentiment, issue_type = self.ai.analyze_sentiment(clean_body)
-                                    # Check for duplicates (last 1 minute)
+                                   
                                     cur.execute("SELECT id FROM teacher_feedback WHERE teacher_name = %s AND reason = %s AND timestamp > NOW() - INTERVAL 1 MINUTE", 
                                                 (teacher_name, clean_body))
                                     if not cur.fetchone():
@@ -2979,7 +2974,7 @@ class TimetableApp(ctk.CTk):
                                                     (teacher_name, f"[{issue_type}] {clean_body}", sentiment))
                                         db.commit()
 
-                                        # Enhanced Learning: Penalty is higher for Urgent/Conflict issues
+                                       
                                         penalty = -0.5 if sentiment == "Urgent" or issue_type == "Conflict" else -0.3 if sentiment == "Negative" else 0.2
                                         score_adj = penalty if sentiment != "Positive" else 0.2
                                         cur.execute("INSERT INTO teacher_preferences (teacher_name, preference_score) VALUES (%s, %s) ON DUPLICATE KEY UPDATE preference_score = preference_score + %s",
@@ -2994,7 +2989,7 @@ class TimetableApp(ctk.CTk):
             mail.close()
             mail.logout()
             
-            # UI Notification
+            
             if not silent or new_count > 0:
                 msg_text = f"Sync Complete! Found {new_count} new feedback(s)." if new_count > 0 else "Sync Complete! No new feedback found."
                 self.after(0, lambda: messagebox.showinfo("Email Sync", msg_text))
@@ -3009,7 +3004,7 @@ class TimetableApp(ctk.CTk):
             
         scroll = self.feedback_scroll
 
-        # Adding a simulation form for testing (since real email polling is not yet implemented)
+       
         mock_frame = ctk.CTkFrame(scroll, fg_color=CARD_INNER, corner_radius=12)
         mock_frame.pack(fill="x", padx=10, pady=10)
         ctk.CTkLabel(mock_frame, text="Add New Feedback (Simulation)", font=("Inter", 14, "bold"), text_color=ACCENT).pack(pady=5)
@@ -3035,7 +3030,7 @@ class TimetableApp(ctk.CTk):
 
         ctk.CTkButton(mock_frame, text="Add", width=80, command=save_mock_feedback, fg_color=SUCCESS).pack(side="right", padx=10)
 
-        # Displaying stored feedback
+        
         try:
             conn = mysql.connector.connect(**self.db_config)
             c = conn.cursor()
@@ -3056,10 +3051,10 @@ class TimetableApp(ctk.CTk):
                 text_content = f"👤 {name} ({time_str}) | Sentiment: {sentiment}\n📝 {reason}"
                 ctk.CTkLabel(row, text=text_content, font=("Inter", 14), justify="left", wraplength=700).pack(side="left", padx=20, pady=15)
                 
-                # Visual indicator for sentiment
+                
                 ctk.CTkFrame(row, width=10, height=40, fg_color=s_color).pack(side="left", padx=5)
                 
-                # Agentic AI Reply Button
+               
                 ctk.CTkButton(row, text="🤖 AI Reply", width=100, height=35, fg_color=ACCENT,
                               command=lambda n=name, r=reason: self.generate_agentic_reply(n, r)).pack(side="right", padx=10)
 
@@ -3083,7 +3078,7 @@ class TimetableApp(ctk.CTk):
                       "Draft a professional, helpful, and concise response to address their concern about the schedule. "
                       "Respond in the same language they used (Hindi/English/Hinglish).")
             response = self.ai.ask(prompt, self.data)
-            # Remove commands if AI accidentally adds them
+           
             clean_reply = response.split("---COMMANDS---")[0].strip()
             self.after(0, lambda: reply_box.insert("1.0", clean_reply))
 
@@ -3111,7 +3106,7 @@ class TimetableApp(ctk.CTk):
             messagebox.showwarning("Warning", "Cannot send an empty reply.")
             return
 
-        # Get SMTP credentials from Database
+       
         user, pwd = "", ""
         try:
             conn = mysql.connector.connect(**self.db_config); c = conn.cursor()
