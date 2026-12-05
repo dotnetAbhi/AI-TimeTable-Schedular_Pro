@@ -221,11 +221,11 @@ class TimetableApp(ctk.CTk):
 
         # MySQL Configuration
         self.db_config = {
-            'host': 'mysql-2dbc8287-ak1802260-e430.i.aivencloud.com',
-            'user': 'avnadmin',
-            'password': 'AVNS_1EKlfDbXwhiR1hZyqlR', 
-            'database': 'defaultdb',
-            'port': 20110
+            'host': 'Mysql',
+            'user': 'root',
+            'password': 'DB Password', 
+            'database': 'DB Name',
+            'port': 
         }
 
         self.ai = AIAssistant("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")
