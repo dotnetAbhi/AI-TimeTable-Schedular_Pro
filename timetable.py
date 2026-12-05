@@ -404,7 +404,7 @@ class TimetableApp(ctk.CTk):
         ctk.CTkButton(login_card, text="LOGIN", command=check_credentials, fg_color=ACCENT, 
                       hover_color=ACCENT_HOVER, height=45, width=300, font=("Inter", 14, "bold")).pack()
 
-        # लॉगिन पेज पर थीम स्विच जोड़ना और रेफरेंस स्टोर करना
+    
         self.login_mode_switch_ref = ctk.CTkSwitch(login_card, text="Dark Mode", command=lambda: self._sync_theme_switches(self.login_mode_switch_ref), 
                                          font=("Inter", 12), text_color=TEXT_PALE)
         self.login_mode_switch_ref.pack(pady=(20, 0))
@@ -1140,7 +1140,7 @@ class TimetableApp(ctk.CTk):
         rooms_options = ["None (Use Default)"] + available_rooms
         current_linked_room = self.data.get("subject_rooms", {}).get(subject, "None (Use Default)")
         
-        # Ensure the current_linked_room is still valid, otherwise default
+       
         if current_linked_room not in available_rooms and current_linked_room != "None (Use Default)":
             current_linked_room = "None (Use Default)"
 
@@ -2415,7 +2415,7 @@ class TimetableApp(ctk.CTk):
 
         def clear_ai_chat_history():
             """Clears the AI chat history from the database and UI."""
-            # Clear DB history
+            
             try:
                 conn = mysql.connector.connect(**self.db_config)
                 c = conn.cursor()
