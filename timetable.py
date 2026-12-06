@@ -228,7 +228,7 @@ class TimetableApp(ctk.CTk):
             'port': 
         }
 
-        self.ai = AIAssistant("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")
+        self.ai = AIAssistant("")
         self.ml_analyzer = TimetableMLAnalyzer()
         # Data Storage
         self.current_manage_filter = None
