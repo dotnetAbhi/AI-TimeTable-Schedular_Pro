@@ -4,7 +4,7 @@ An advanced, AI-powered Educational Scheduling and Resource Management System th
 
 ---
 
-## 🚀 Key Features
+## 🚀 Key Features 
 
 ### 🧠 Core AI & Optimization Engine
 * **AI Analytics (Predictive Scheduling):** Analyzes historical patterns from the last 10 schedules using Deep Learning to generate a conflict-free draft that minimizes stress and maximizes resource utility.
